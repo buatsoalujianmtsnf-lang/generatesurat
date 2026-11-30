@@ -197,7 +197,7 @@ try {
       && initial.status.mode === 'strict' && initial.status.interactionsProtected
       && initial.visibleBadgeRemoved,
       device.name + ': preview protection must be active in strict mode by default');
-    check(initial.templateCount === 18, device.name + ': expected 18 registered templates');
+    check(initial.templateCount === 19, device.name + ': expected 19 registered templates');
 
     // Theme switch must invert the EFFECTIVE mode in one click, not
     // auto -> light (visually unchanged) -> dark as before.
@@ -428,7 +428,7 @@ try {
         'template ' + id + ' failed: ' + JSON.stringify(g));
         report.templateResults.push({ templateId: id, pages: g.pageCount, status: 'PASS' });
       }
-      check(report.templateResults.length === 18, '18 template UAT missing');
+      check(report.templateResults.length === 19, '19 template UAT missing');
     }
 
     // Verify real PDF export payload is document-only using an unavailable fake backend.
@@ -536,7 +536,7 @@ try {
     });
     check(landingBaseline.groups === 5 && landingBaseline.groupAccordions === 5
       && landingBaseline.allNative && landingBaseline.allClosed
-      && landingBaseline.nestedTemplates === 18 && landingBaseline.nestedClosed
+      && landingBaseline.nestedTemplates === 19 && landingBaseline.nestedClosed
       && landingBaseline.groupLinks,
       device.name + ': landing group accordion baseline failed: ' + JSON.stringify(landingBaseline));
     check(landingBaseline.overflowPx <= 24,

@@ -43,6 +43,7 @@ declare var TemplateSuratPanggilanOrangTua: any;
 declare var TemplateSuratPerjanjianSiswa: any;
 declare var TemplateBeritaAcaraPertemuanOrtu: any;
 declare var TemplateNotulensiRapat: any;
+declare var TemplateBapUjian: any;
 declare var About: any;
 declare var App: any;
 declare var Routes: any;
