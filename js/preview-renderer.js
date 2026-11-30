@@ -3312,9 +3312,9 @@ const PreviewRenderer = (() => {
     const tahunPelajaran = _esc(ujian.tahunPelajaran || '');
     const judulHtml = `
       <div style="text-align:center;margin:10pt 0 14pt;">
-        <p style="margin:0;font-weight:bold;text-decoration:underline;">BERITA ACARA PELAKSANAAN (BAP)</p>
-        <p style="margin:0;font-weight:bold;text-decoration:underline;">ASESMEN SUMATIF AKHIR SEMESTER (ASAS) ${semester.toUpperCase()}</p>
-        <p style="margin:0;font-weight:bold;text-decoration:underline;">TAHUN PELAJARAN ${tahunPelajaran}</p>
+        <p style="margin:0;font-weight:bold;">BERITA ACARA PELAKSANAAN (BAP)</p>
+        <p style="margin:0;font-weight:bold;">ASESMEN SUMATIF AKHIR SEMESTER (ASAS) ${semester.toUpperCase()}</p>
+        <p style="margin:0;font-weight:bold;">TAHUN PELAJARAN ${tahunPelajaran}</p>
       </div>`;
 
     /* ── Tanggal format dd mmmm yyyy ── */
