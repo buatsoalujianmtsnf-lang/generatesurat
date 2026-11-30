@@ -36,6 +36,10 @@ const TemplateBapUjian = (() => {
   const createDefaultData = () => ({
     ujian: {
       namaRuang: '',
+      mataPelajaranPilihan: '',
+      bidangSeniBudaya: '',
+      bidangPrakarya: '',
+      mataPelajaranLainnya: '',
       mataPelajaran: '',
       hari: '',
       tanggal: '',
@@ -83,7 +87,43 @@ const TemplateBapUjian = (() => {
   const formSections = [
     section('ujian', 'Informasi Ujian', [
       field('ujian.namaRuang', 'Nama Ruang Ujian', 'text', true),
-      field('ujian.mataPelajaran', 'Mata Pelajaran', 'text', true),
+      field('ujian.mataPelajaranPilihan', 'Mata Pelajaran', 'select', true, {
+        options: [
+          '',
+          'Al Quran Hadis',
+          'Akidah Akhlak',
+          'Fikih',
+          'Sejarah Kebudayaan Islam (SKI)',
+          'Bahasa Arab',
+          'Pendidikan Pancasila',
+          'Bahasa Indonesia',
+          'Matematika',
+          'Ilmu Pengetahuan Alam (IPA)',
+          'Ilmu Pengetahuan Sosial (IPS)',
+          'Bahasa Inggris',
+          'Pendidikan Jasmani, Olahraga, dan Kesehatan (PJOK)',
+          'Informatika',
+          'Seni Budaya',
+          'Prakarya',
+          'Koding dan Kecerdasan Artifisial (KKA)',
+          'Baca Tulis Quran (BTQ)',
+          'Lainnya',
+        ],
+      }),
+      field('ujian.bidangSeniBudaya', 'Bidang Seni Budaya', 'select', true, {
+        options: ['', 'Seni Musik', 'Seni Rupa', 'Seni Teater', 'Seni Tari'],
+        hint: 'Contoh: Seni Tari → nilai mata pelajaran menjadi "Seni Budaya (Seni Tari)"',
+        showIf: data => data?.ujian?.mataPelajaranPilihan === 'Seni Budaya',
+      }),
+      field('ujian.bidangPrakarya', 'Bidang Prakarya', 'select', true, {
+        options: ['', 'Budi Daya', 'Kerajinan', 'Rekayasa', 'Pengolahan'],
+        hint: 'Contoh: Kerajinan → nilai mata pelajaran menjadi "Prakarya Kerajinan"',
+        showIf: data => data?.ujian?.mataPelajaranPilihan === 'Prakarya',
+      }),
+      field('ujian.mataPelajaranLainnya', 'Nama Mata Pelajaran Lainnya', 'text', true, {
+        hint: 'Isi nama mata pelajaran yang tidak tersedia di daftar pilihan.',
+        showIf: data => data?.ujian?.mataPelajaranPilihan === 'Lainnya',
+      }),
       field('ujian.hari', 'Hari Pelaksanaan', 'text', true, { readOnly: true }),
       field('ujian.tanggal', 'Tanggal Pelaksanaan', 'date', true),
       field('ujian.pukulMulai', 'Pukul Mulai', 'time', true),

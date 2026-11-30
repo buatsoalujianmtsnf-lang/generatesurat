@@ -3344,9 +3344,27 @@ const PreviewRenderer = (() => {
     const selesaiRaw = ujian.pukulSelesai ? String(ujian.pukulSelesai).replace(/:/g, '.') : '……………';
     const waktu = `pukul ${mulaiRaw} sampai dengan pukul ${selesaiRaw} ${zonaWaktu}`;
 
+    /* ── Hitung nilai akhir Mata Pelajaran ── */
+    const _computeMataPelajaran = () => {
+      const pilihan = ujian.mataPelajaranPilihan || ujian.mataPelajaran || '';
+      if (pilihan === 'Seni Budaya') {
+        const bidang = (ujian.bidangSeniBudaya || '').trim();
+        return bidang ? `Seni Budaya (${bidang})` : 'Seni Budaya';
+      }
+      if (pilihan === 'Prakarya') {
+        const bidang = (ujian.bidangPrakarya || '').trim();
+        return bidang ? `Prakarya ${bidang}` : 'Prakarya';
+      }
+      if (pilihan === 'Lainnya') {
+        return (ujian.mataPelajaranLainnya || '').trim() || '……………………………';
+      }
+      return pilihan || '……………………………';
+    };
+    const mataPelajaranFinal = _esc(_computeMataPelajaran());
+
     const infoHtml = _officialRows([
       ['Nama Ruang Ujian',     ujian.namaRuang],
-      ['Mata Pelajaran',       ujian.mataPelajaran],
+      ['Mata Pelajaran',       mataPelajaranFinal],
       ['Hari',                 ujian.hari],
       ['Tanggal',              _bapTanggalPanjang(ujian.tanggal)],
       ['Pukul',                waktu],
