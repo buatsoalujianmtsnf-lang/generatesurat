@@ -831,10 +831,15 @@ const FormRenderer = (() => {
       }
     }
 
-    if (jumlahTidakHadir === 0) return;
-
     const tpl = TemplateRegistry.get(templateId);
     if (!tpl) return;
+
+    if (jumlahTidakHadir === 0) {
+      // Hapus semua baris dan sembunyikan tabel
+      State.setFormData(templateId, { tidakHadir: [] });
+      _reRenderTidakHadirList(templateId, tpl);
+      return;
+    }
 
     let rows = Array.isArray(current.tidakHadir) ? [...current.tidakHadir] : [];
     const count = rows.length;

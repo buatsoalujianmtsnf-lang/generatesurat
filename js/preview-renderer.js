@@ -3340,8 +3340,8 @@ const PreviewRenderer = (() => {
     const gagal       = peserta.jawabanGagal !== '' && peserta.jawabanGagal !== undefined
       ? String(peserta.jawabanGagal) : '—';
     const zonaWaktu  = _esc(ujian.zonaWaktu || 'WIB');
-    const mulaiRaw   = ujian.pukulMulai   ? String(ujian.pukulMulai).replace(':', '.')   : '……………';
-    const selesaiRaw = ujian.pukulSelesai ? String(ujian.pukulSelesai).replace(':', '.') : '……………';
+    const mulaiRaw   = ujian.pukulMulai   ? String(ujian.pukulMulai).replace(/:/g, '.')   : '……………';
+    const selesaiRaw = ujian.pukulSelesai ? String(ujian.pukulSelesai).replace(/:/g, '.') : '……………';
     const waktu = `pukul ${mulaiRaw} sampai dengan pukul ${selesaiRaw} ${zonaWaktu}`;
 
     const infoHtml = _officialRows([
