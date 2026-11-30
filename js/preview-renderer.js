@@ -3342,7 +3342,7 @@ const PreviewRenderer = (() => {
     const zonaWaktu  = _esc(ujian.zonaWaktu || 'WIB');
     const mulaiRaw   = ujian.pukulMulai   ? String(ujian.pukulMulai).replace(/:/g, '.')   : '……………';
     const selesaiRaw = ujian.pukulSelesai ? String(ujian.pukulSelesai).replace(/:/g, '.') : '……………';
-    const waktu = `pukul ${mulaiRaw} sampai dengan pukul ${selesaiRaw} ${zonaWaktu}`;
+    const waktu = `Pukul ${mulaiRaw} s.d. ${selesaiRaw} ${zonaWaktu}`;
 
     /* ── Hitung nilai akhir Mata Pelajaran ── */
     const _computeMataPelajaran = () => {
@@ -3365,9 +3365,8 @@ const PreviewRenderer = (() => {
     const infoHtml = _officialRows([
       ['Nama Ruang Ujian',     ujian.namaRuang],
       ['Mata Pelajaran',       mataPelajaranFinal],
-      ['Hari',                 ujian.hari],
-      ['Tanggal',              _bapTanggalPanjang(ujian.tanggal)],
-      ['Pukul',                waktu],
+      ['Hari, Tanggal',        `${_esc(ujian.hari || '…………………')}, ${_bapTanggalPanjang(ujian.tanggal)}`],
+      ['Waktu',                waktu],
       ['Satuan Pendidikan',    ujian.namaSatuanPendidikan],
     ], { labelWidth: '36%' });
 
