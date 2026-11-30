@@ -16,7 +16,7 @@ Aplikasi tetap menggunakan HTML/JS statis dan Vercel; tidak perlu menambahkan fr
 | --- | --- |
 | Registrasi dan DPU | `/kategori/registrasi-dpu` |
 | IJOP (Izin Operasional) | `/kategori/ijop` |
-| Pengolahan Nilai | `/kategori/pengolahan-nilai` |
+| Administrasi Ujian | `/kategori/administrasi-ujian` |
 | Surat Menyurat Siswa | `/kategori/surat-menyurat-siswa` |
 
 ## URL langsung template

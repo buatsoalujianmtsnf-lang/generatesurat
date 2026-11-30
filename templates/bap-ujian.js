@@ -160,6 +160,12 @@ const TemplateBapUjian = (() => {
   /* ── tableColumns (repeatable sections menangani tabel, bukan tableColumns) ── */
   const tableColumns = [];
 
+  /* ── Helper tanda tangan (konsisten dengan template lain) ── */
+  function getSignatureDataUrl(value) {
+    if (typeof value !== 'string' || value.length > 350000) return '';
+    return /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(value) ? value : '';
+  }
+
   return {
     TEMPLATE_ID,
     meta,
@@ -169,5 +175,6 @@ const TemplateBapUjian = (() => {
     createTidakHadir,
     createKendala,
     validateTahunPelajaran,
+    getSignatureDataUrl,
   };
 })();

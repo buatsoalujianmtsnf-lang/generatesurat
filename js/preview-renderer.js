@@ -3288,8 +3288,10 @@ const PreviewRenderer = (() => {
      RENDERER: BAP ASAS (Asesmen Sumatif Akhir Semester)
   ──────────────────────────────────────────────── */
   function _safeBapSig(value) {
-    return typeof value === 'string' && value.length <= 350000 &&
-      /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(value) ? value : '';
+    return typeof TemplateBapUjian !== 'undefined'
+      ? TemplateBapUjian.getSignatureDataUrl(value)
+      : (typeof value === 'string' && value.length <= 350000 &&
+          /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(value) ? value : '');
   }
 
   function _renderBapUjian(data, kop, margin, typo) {

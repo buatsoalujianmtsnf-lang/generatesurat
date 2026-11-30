@@ -11,8 +11,8 @@ html[data-route-page="landing"] body {
   height: auto;
   min-height: 100vh;
   min-height: 100svh;
-  overflow-x: clip;
-  overflow-y: visible;
+  /* Cancel the editor's overflow:hidden so the page can scroll on the html element. */
+  overflow: visible;
   overscroll-behavior-y: auto;
   -webkit-overflow-scrolling: touch;
 }
