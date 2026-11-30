@@ -58,8 +58,8 @@ const TemplateRegistry = (() => {
       ],
     },
     {
-      id: 'pengolahan-nilai', title: 'Pengolahan Nilai', icon: 'chart-bar',
-      ids: ['rekap-nilai'],
+      id: 'administrasi-ujian', title: 'Administrasi Ujian', icon: 'file-certificate',
+      ids: ['rekap-nilai', 'bap-ujian'],
     },
     {
       id: 'administrasi-rapat', title: 'Administrasi Rapat', icon: 'file-text',
@@ -274,9 +274,12 @@ const TemplateRegistry = (() => {
     if (typeof TemplateIjopSptjmKankemenag !== 'undefined') {
       register(TemplateIjopSptjmKankemenag);
     }
-    // ── Template Nilai ──
+    // ── Template Administrasi Ujian ──
     if (typeof TemplateRekapNilai !== 'undefined') {
       register(TemplateRekapNilai);
+    }
+    if (typeof TemplateBapUjian !== 'undefined') {
+      register(TemplateBapUjian);
     }
     // ── Template Izin ──
     if (typeof TemplateSuratIzin !== 'undefined') {

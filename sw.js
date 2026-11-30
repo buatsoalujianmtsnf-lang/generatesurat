@@ -3,7 +3,7 @@
    ============================================================= */
 
 const CACHE_PREFIX = 'generator-surat-platform-';
-const CACHE_NAME = CACHE_PREFIX + 'v66';
+const CACHE_NAME = CACHE_PREFIX + 'v67';
 const APP_SHELL = [
   './',
   './index.html',
@@ -52,6 +52,7 @@ const APP_SHELL = [
   './templates/ijop-rekomendasi-kankemenag.js',
   './templates/ijop-sptjm-kankemenag.js',
   './templates/rekap-nilai.js',
+  './templates/bap-ujian.js',
   './templates/surat-izin.js',
   './templates/surat-permohonan-pindah.js',
   './templates/surat-keterangan-pindah.js',

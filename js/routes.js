@@ -18,9 +18,10 @@ const Routes = (() => {
     'surat-panggilan-orang-tua': 'panggilan-orang-tua',
     'surat-perjanjian-siswa': 'perjanjian-siswa',
     'berita-acara-pertemuan-ortu': 'berita-acara-pertemuan-ortu',
+    'bap-ujian': 'bap-asas',
     'notulensi-rapat': 'notulensi-rapat',
   });
-  const GROUP_IDS = ['registrasi-dpu', 'ijop', 'pengolahan-nilai', 'surat-menyurat-siswa', 'administrasi-rapat'];
+  const GROUP_IDS = ['registrasi-dpu', 'ijop', 'administrasi-ujian', 'surat-menyurat-siswa', 'administrasi-rapat'];
   // Standalone content pages are real .html files on a static local server.
   // Only Vercel's cleanUrls serves their extensionless canonical paths.
   const PUBLIC_PAGES = new Set([

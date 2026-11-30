@@ -4,7 +4,7 @@ const Landing = (() => {
   const info = {
     'registrasi-dpu': 'Administrasi peserta ujian, siswa mutasi masuk, dan siswa baru.',
     'ijop': 'Dokumen permohonan dan rekomendasi izin operasional madrasah.',
-    'pengolahan-nilai': 'Rekapitulasi hasil penilaian dalam format dokumen siap pakai.',
+    'administrasi-ujian': 'Dokumen administrasi pelaksanaan ujian dan rekapitulasi nilai.',
     'surat-menyurat-siswa': 'Surat untuk keperluan siswa dan orang tua/wali.',
     'template-lainnya': 'Koleksi template tambahan yang telah tersedia.',
   };

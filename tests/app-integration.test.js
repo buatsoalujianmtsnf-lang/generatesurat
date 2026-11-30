@@ -22,6 +22,7 @@ const REQUIRED_TEMPLATE_IDS = [
   'ijop-rekomendasi-kankemenag',
   'ijop-sptjm-kankemenag',
   'rekap-nilai',
+  'bap-ujian',
   'surat-izin',
   'surat-permohonan-pindah',
   'surat-keterangan-pindah',

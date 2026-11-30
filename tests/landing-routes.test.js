@@ -41,7 +41,7 @@ describe('Friendly routes and landing page', () => {
     const ids = [
       'dpu', 'mutasi-masuk', 'siswa-baru', 'ijop-permohonan', 'ijop-sptjm-satpen',
       'ijop-rekomendasi-pengawas', 'ijop-rekomendasi-kankemenag',
-      'ijop-sptjm-kankemenag', 'rekap-nilai', 'surat-izin',
+      'ijop-sptjm-kankemenag', 'rekap-nilai', 'bap-ujian', 'surat-izin',
       'surat-permohonan-pindah', 'surat-keterangan-pindah',
       'surat-pemberitahuan-kegiatan', 'surat-keterangan-siswa-aktif',
       'surat-panggilan-orang-tua', 'surat-perjanjian-siswa', 'berita-acara-pertemuan-ortu', 'notulensi-rapat',
@@ -68,7 +68,7 @@ describe('Friendly routes and landing page', () => {
       kind: 'category', groupId: 'registrasi-dpu', legacy: true,
     });
     for (const group of [
-      'registrasi-dpu', 'ijop', 'pengolahan-nilai', 'surat-menyurat-siswa', 'administrasi-rapat',
+      'registrasi-dpu', 'ijop', 'administrasi-ujian', 'surat-menyurat-siswa', 'administrasi-rapat',
     ]) {
       expect(routes.resolve(routes.categoryUrl(group))).toMatchObject({
         kind: 'category', groupId: group,

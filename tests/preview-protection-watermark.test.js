@@ -272,7 +272,7 @@ describe('PP-02 watermark & strict background-tab masking', () => {
 
   it('keeps the PP-02 assets precached in the v66 PWA shell', () => {
     const sw = read('sw.js');
-    expect(sw).toContain("CACHE_PREFIX + 'v66'");
+    expect(sw).toContain("CACHE_PREFIX + 'v67'");
     expect(sw).toContain("'./js/preview-protection.js'");
     expect(sw).toContain("'./css/preview-protection.css'");
   });

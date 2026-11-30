@@ -22,8 +22,9 @@ describe('PreviewRenderer pagination policy', () => {
     const templateIds = [...html.matchAll(/<script\b[^>]*src=["']templates\/([^"']+)\.js["']/g)]
       .map(match => match[1]);
 
-    expect(templateIds).toHaveLength(18);
+    expect(templateIds).toHaveLength(19);
     expect(templateIds).toContain('rekap-nilai');
+    expect(templateIds).toContain('bap-ujian');
     expect(templateIds).toContain('surat-izin');
     for (const templateId of templateIds) {
       expect(renderer.usesMultiPageLayout(templateId), templateId).toBe(true);

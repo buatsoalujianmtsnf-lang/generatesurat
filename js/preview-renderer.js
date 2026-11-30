@@ -46,6 +46,7 @@ const PreviewRenderer = (() => {
     'surat-perjanjian-siswa',
     'berita-acara-pertemuan-ortu',
     'notulensi-rapat',
+    'bap-ujian',
   ]);
 
   function _usesMultiPageLayout(templateId) {
@@ -201,6 +202,7 @@ const PreviewRenderer = (() => {
     if (id === 'surat-perjanjian-siswa')       return _renderSuratPerjanjianSiswa(formData, margin, typo);
     if (id === 'berita-acara-pertemuan-ortu')  return _renderBeritaAcaraOrtu(formData, kop, margin, typo);
     if (id === 'notulensi-rapat')            return _renderNotulensiRapat(formData, kop, margin, typo);
+    if (id === 'bap-ujian')                  return _renderBapUjian(formData, kop, margin, typo);
     return '<div style="padding:20px;color:#666;">Template tidak dikenali.</div>';
   }
 
@@ -3279,6 +3281,211 @@ const PreviewRenderer = (() => {
             <p style="margin:0;font-weight:bold;text-decoration:underline;">${namaOrangTuaWali}</p>
           </div>
         </div>
+      </div>`;
+  }
+
+  /* ────────────────────────────────────────────────
+     RENDERER: BAP ASAS (Asesmen Sumatif Akhir Semester)
+  ──────────────────────────────────────────────── */
+  function _safeBapSig(value) {
+    return typeof value === 'string' && value.length <= 350000 &&
+      /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(value) ? value : '';
+  }
+
+  function _renderBapUjian(data, kop, margin, typo) {
+    const ujian   = data?.ujian   && typeof data.ujian   === 'object' ? data.ujian   : {};
+    const peserta = data?.peserta && typeof data.peserta === 'object' ? data.peserta : {};
+    const teknis  = data?.teknis  && typeof data.teknis  === 'object' ? data.teknis  : {};
+    const ttd     = data?.penandatangan && typeof data.penandatangan === 'object' ? data.penandatangan : {};
+    const tidakHadir    = Array.isArray(data?.tidakHadir)    ? data.tidakHadir.filter(i => i && (i.username || i.namaLengkap || i.kelas || i.keterangan))    : [];
+    const kendalaTeknis = Array.isArray(data?.kendalaTeknis) ? data.kendalaTeknis.filter(i => i && (i.username || i.namaPeserta || i.jenisKendala || i.tindakan)) : [];
+
+    const marginStyle = _officialStyle(margin, typo);
+
+    /* ── KOP ── */
+    const kopHtml = _buildKopHtml(kop);
+
+    /* ── Judul ── */
+    const semester      = _esc(ujian.semester || 'Ganjil');
+    const tahunPelajaran = _esc(ujian.tahunPelajaran || '');
+    const judulHtml = `
+      <div style="text-align:center;margin:10pt 0 14pt;">
+        <p style="margin:0;font-weight:bold;text-decoration:underline;">BERITA ACARA PELAKSANAAN (BAP)</p>
+        <p style="margin:0;font-weight:bold;text-decoration:underline;">ASESMEN SUMATIF AKHIR SEMESTER (ASAS) ${semester.toUpperCase()}</p>
+        <p style="margin:0;font-weight:bold;text-decoration:underline;">TAHUN PELAJARAN ${tahunPelajaran}</p>
+      </div>`;
+
+    /* ── Tanggal panjang dengan format berita acara ── */
+    function _bapTanggalPanjang(isoDate) {
+      if (!isoDate || typeof isoDate !== 'string') return '…………………………………';
+      const parts = isoDate.split('-');
+      if (parts.length < 3) return isoDate;
+      const [yyyy, mm, dd] = parts;
+      const bulan = ['Januari','Februari','Maret','April','Mei','Juni',
+        'Juli','Agustus','September','Oktober','November','Desember'];
+      const idx = parseInt(mm, 10) - 1;
+      if (idx < 0 || idx > 11) return isoDate;
+      const dayNum  = parseInt(dd, 10);
+      const yearNum = parseInt(yyyy, 10);
+      return 'tanggal ' + _caseDayNumberText(dayNum)
+        + ' bulan ' + bulan[idx]
+        + ' tahun ' + _caseDayNumberText(yearNum)
+        + ' (' + yyyy + ')';
+    }
+
+    /* ── Info Ujian ── */
+    const terdaftar   = Number(peserta.terdaftar)       || 0;
+    const hadir       = Number(peserta.hadir)           || 0;
+    const tidakHadirCount = Math.max(0, terdaftar - hadir);
+    const terkirim    = peserta.jawabanTerkirim !== '' && peserta.jawabanTerkirim !== undefined
+      ? String(peserta.jawabanTerkirim) : '—';
+    const gagal       = peserta.jawabanGagal !== '' && peserta.jawabanGagal !== undefined
+      ? String(peserta.jawabanGagal) : '—';
+    const waktu = (ujian.pukulMulai || '……………')
+      + ' s.d. ' + (ujian.pukulSelesai || '……………')
+      + ' ' + _esc(ujian.zonaWaktu || 'WIB');
+
+    const infoHtml = _officialRows([
+      ['Nama Ruang Ujian',     ujian.namaRuang],
+      ['Mata Pelajaran',       ujian.mataPelajaran],
+      ['Hari',                 ujian.hari],
+      ['Tanggal',              _bapTanggalPanjang(ujian.tanggal)],
+      ['Pukul',                waktu],
+      ['Satuan Pendidikan',    ujian.namaSatuanPendidikan],
+    ], { labelWidth: '36%' });
+
+    /* ── Data Peserta ── */
+    const pesertaHtml = `
+      <p style="margin:10pt 0 4pt;font-weight:bold;">Data Peserta:</p>`
+      + _officialRows([
+        ['Jumlah Peserta Terdaftar',          String(terdaftar) + ' orang'],
+        ['Jumlah Peserta Hadir',              String(hadir) + ' orang'],
+        ['Jumlah Peserta Tidak Hadir',        String(tidakHadirCount) + ' orang'],
+        ['Jumlah Jawaban Berhasil Terkirim',  terkirim],
+        ['Jumlah Jawaban Gagal Kirim',        gagal],
+      ], { labelWidth: '52%' });
+
+    /* ── Kondisi Teknis ── */
+    const teknisHtml = `
+      <p style="margin:10pt 0 4pt;font-weight:bold;">Kondisi Teknis:</p>`
+      + _officialRows([
+        ['Status Server CBT',  teknis.statusServerCbt],
+        ['Koneksi Jaringan',   teknis.koneksiJaringan],
+        ['Perangkat Peserta',  teknis.perangkatPeserta],
+      ], { labelWidth: '36%' });
+
+    /* ── Catatan Tambahan ── */
+    const catatan = String(data?.catatanTambahan || '').trim();
+    const catatanHtml = catatan
+      ? `<p style="margin:10pt 0 4pt;"><strong>Catatan:</strong> ${_esc(catatan)}</p>`
+      : '';
+
+    /* ── Tabel Peserta Tidak Hadir ── */
+    let tidakHadirHtml = '';
+    if (tidakHadir.length > 0) {
+      const rows = tidakHadir.map((item, i) =>
+        '<tr>'
+        + `<td style="border:1px solid #222;padding:3pt 4pt;text-align:center;">${i + 1}</td>`
+        + `<td style="border:1px solid #222;padding:3pt 4pt;">${_esc(item.username || '')}</td>`
+        + `<td style="border:1px solid #222;padding:3pt 4pt;">${_esc(item.namaLengkap || '')}</td>`
+        + `<td style="border:1px solid #222;padding:3pt 4pt;">${_esc(item.kelas || '')}</td>`
+        + `<td style="border:1px solid #222;padding:3pt 4pt;text-align:center;">${_esc(item.keterangan || '')}</td>`
+        + '</tr>'
+      ).join('');
+      tidakHadirHtml = `
+        <p style="margin:10pt 0 4pt;font-weight:bold;">Daftar Peserta Tidak Hadir:</p>
+        <div class="doc-table-wrap" style="margin:0 0 8pt;width:100%;overflow:visible;">
+          <table style="border-collapse:collapse;table-layout:fixed;width:100%;font-size:0.9em;">
+            <thead>
+              <tr>
+                <th style="border:1px solid #222;padding:4pt 3pt;text-align:center;width:6%;">No</th>
+                <th style="border:1px solid #222;padding:4pt 3pt;text-align:center;width:16%;">Username</th>
+                <th style="border:1px solid #222;padding:4pt 3pt;text-align:center;width:34%;">Nama Lengkap Peserta</th>
+                <th style="border:1px solid #222;padding:4pt 3pt;text-align:center;width:20%;">Kelas</th>
+                <th style="border:1px solid #222;padding:4pt 3pt;text-align:center;width:24%;">Keterangan (S/I/A)</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+    }
+
+    /* ── Tabel Kendala Teknis / Kejadian Khusus ── */
+    let kendalaHtml = '';
+    if (kendalaTeknis.length > 0) {
+      const rows = kendalaTeknis.map((item, i) =>
+        '<tr>'
+        + `<td style="border:1px solid #222;padding:3pt 4pt;text-align:center;">${i + 1}</td>`
+        + `<td style="border:1px solid #222;padding:3pt 4pt;">${_esc(item.username || '')}</td>`
+        + `<td style="border:1px solid #222;padding:3pt 4pt;">${_esc(item.namaPeserta || '')}</td>`
+        + `<td style="border:1px solid #222;padding:3pt 4pt;white-space:pre-line;">${_esc(item.jenisKendala || '')}</td>`
+        + `<td style="border:1px solid #222;padding:3pt 4pt;white-space:pre-line;">${_esc(item.tindakan || '')}</td>`
+        + '</tr>'
+      ).join('');
+      kendalaHtml = `
+        <p style="margin:10pt 0 4pt;font-weight:bold;">Kendala Teknis / Kejadian Khusus:</p>
+        <div class="doc-table-wrap" style="margin:0 0 8pt;width:100%;overflow:visible;">
+          <table style="border-collapse:collapse;table-layout:fixed;width:100%;font-size:0.9em;">
+            <thead>
+              <tr>
+                <th style="border:1px solid #222;padding:4pt 3pt;text-align:center;width:5%;">No</th>
+                <th style="border:1px solid #222;padding:4pt 3pt;text-align:center;width:14%;">Username</th>
+                <th style="border:1px solid #222;padding:4pt 3pt;text-align:center;width:21%;">Nama Peserta</th>
+                <th style="border:1px solid #222;padding:4pt 3pt;text-align:center;width:30%;">Jenis Kendala/Kejadian</th>
+                <th style="border:1px solid #222;padding:4pt 3pt;text-align:center;width:30%;">Tindakan Proktor/Pengawas</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+    } else {
+      kendalaHtml = `
+        <p style="margin:10pt 0 4pt;text-align:justify;">
+          Pelaksanaan asesmen berbasis CBT berjalan dengan tertib, aman, dan lancar.
+        </p>`;
+    }
+
+    /* ── Blok Tanda Tangan (3 kolom) ── */
+    function _bapSignerCell(role, name, nip, sigUrl) {
+      const img = sigUrl
+        ? `<img src="${_esc(sigUrl)}" alt="Tanda tangan" style="width:100%;max-height:18mm;object-fit:contain;" />`
+        : '';
+      const nameHtml = name
+        ? `<p style="margin:0;font-weight:bold;text-decoration:underline;">${_esc(name)}</p>`
+        : '<p style="margin:0;">………………………………………</p>';
+      const nipHtml = String(nip || '').trim()
+        ? `<p style="margin:2pt 0 0;">NIP. ${_esc(nip)}</p>`
+        : '';
+      return `<div style="text-align:center;min-width:0;overflow-wrap:anywhere;">`
+        + `<p style="margin:0;">${role},</p>`
+        + `<div style="height:20mm;display:flex;align-items:center;justify-content:center;">${img}</div>`
+        + `<div style="display:inline-block;text-align:left;max-width:100%;">${nameHtml}${nipHtml}</div>`
+        + `</div>`;
+    }
+
+    const sigPengawas = _safeBapSig(ttd.tandaTanganPengawasDataUrl || '');
+    const ttdHtml = `
+      <div style="margin-top:12pt;">
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);column-gap:6mm;break-inside:avoid;page-break-inside:avoid;">
+          ${_bapSignerCell('Proktor Ruang',              ttd.namaProktor,  ttd.nipProktor,  '')}
+          ${_bapSignerCell('Pengawas Ruang',             ttd.namaPengawas, ttd.nipPengawas, sigPengawas)}
+          ${_bapSignerCell('Kepala Satuan Pendidikan',   ttd.namaKepala,   ttd.nipKepala,   '')}
+        </div>
+      </div>`;
+
+    return `
+      <div class="doc-content doc-content--bap-ujian" style="${marginStyle}">
+        ${kopHtml}
+        <hr class="doc-kop-divider" />
+        <hr class="doc-kop-divider-thin" />
+        ${judulHtml}
+        ${infoHtml}
+        ${pesertaHtml}
+        ${teknisHtml}
+        ${catatanHtml}
+        ${tidakHadirHtml}
+        ${kendalaHtml}
+        ${ttdHtml}
       </div>`;
   }
 

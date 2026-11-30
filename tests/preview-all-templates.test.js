@@ -168,9 +168,10 @@ function createPreviewHarness(heights = [350, 350, 350], withTableConfig = false
 }
 
 describe('GS-005: pagination integration across all runtime templates', () => {
-  it('covers all eighteen real templates loaded by index.html', () => {
-    expect(scripts).toHaveLength(18);
+  it('covers all nineteen real templates loaded by index.html', () => {
+    expect(scripts).toHaveLength(19);
     expect(scripts).toContain('templates/rekap-nilai.js');
+    expect(scripts).toContain('templates/bap-ujian.js');
     expect(scripts).toContain('templates/surat-izin.js');
   });
 

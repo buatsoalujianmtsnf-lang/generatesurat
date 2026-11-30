@@ -24,7 +24,7 @@ const TemplateRekapNilai = (() => {
     icon: 'writing',
     orientation: 'landscape',
     paperSize: 'a4',
-    category: 'nilai',
+    category: 'administrasi-ujian',
   };
 
   /* ── Factory: satu baris murid ── */
