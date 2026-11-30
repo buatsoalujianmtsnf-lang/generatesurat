@@ -144,7 +144,7 @@ const TemplateBapUjian = (() => {
       field('penandatangan.nipProktor', 'NIP Proktor (opsional)', 'text', false),
       field('penandatangan.namaPengawas', 'Nama Pengawas Ruang', 'text', true),
       field('penandatangan.nipPengawas', 'NIP Pengawas (opsional)', 'text', false),
-      field('penandatangan.tandaTanganPengawasDataUrl', 'Tanda Tangan Pengawas Ruang', 'signature', false, {
+      field('penandatangan.tandaTanganPengawasDataUrl', 'Tanda Tangan Pengawas Ruang', 'signature', true, {
         hint: 'Pengawas menandatangani langsung di aplikasi. Proktor dan Kepala SP akan menandatangani setelah dokumen dicetak.',
       }),
       field('penandatangan.namaKepala', 'Nama Kepala Satuan Pendidikan', 'text', true),

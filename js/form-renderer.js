@@ -445,6 +445,15 @@ const FormRenderer = (() => {
         _bindInput(group.querySelector('input'), fieldDef, templateId, itemId, sectionId);
         break;
 
+      case 'time':
+        group.innerHTML = labelHtml + `
+          <input type="time" class="form-input input"
+            id="${fieldDomId}"
+            value="${Utils.escapeHtml(String(value ?? ''))}"
+            ${fieldDef.required ? 'required' : ''} />`;
+        _bindInput(group.querySelector('input'), fieldDef, templateId, itemId, sectionId);
+        break;
+
       case 'select': {
         const opts = fieldDef.options.map(opt => {
           if (typeof opt === 'string') {
@@ -588,7 +597,7 @@ const FormRenderer = (() => {
       _saveFieldValue(fieldDef, val, templateId, itemId, sectionId);
     }, 300);
 
-    const eventType = (fieldDef.type === 'select' || fieldDef.type === 'date') ? 'change' : 'input';
+    const eventType = (fieldDef.type === 'select' || fieldDef.type === 'date' || fieldDef.type === 'time') ? 'change' : 'input';
 
     inputEl.addEventListener(eventType, (e) => {
       let val = e.target.value;
