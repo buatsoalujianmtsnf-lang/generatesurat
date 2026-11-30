@@ -191,6 +191,23 @@ const FormRenderer = (() => {
       _buildRepeatableSection(section, formData, templateId, body);
     } else {
       _buildFieldsGroup(section.fields, formData, templateId, body, null);
+      // Hint untuk bap-ujian peserta tidak hadir
+      if (templateId === 'bap-ujian' && section.id === 'peserta') {
+        const hintEl = document.createElement('div');
+        hintEl.id = 'bap-tidak-hadir-hint';
+        hintEl.className = 'form-helper form-helper--warning';
+        hintEl.setAttribute('aria-live', 'polite');
+        const terdaftar = Number(formData?.peserta?.terdaftar) || 0;
+        const hadir     = Number(formData?.peserta?.hadir)     || 0;
+        const jumlah    = Math.max(0, terdaftar - hadir);
+        if (jumlah > 0) {
+          hintEl.textContent = `Wajib diisi: ${jumlah} peserta tidak hadir`;
+          hintEl.hidden = false;
+        } else {
+          hintEl.hidden = true;
+        }
+        body.appendChild(hintEl);
+      }
     }
 
     return wrap;
@@ -393,13 +410,14 @@ const FormRenderer = (() => {
     switch (fieldDef.type) {
       case 'text':
         group.innerHTML = labelHtml + `
-          <input type="text" class="form-input input"
+          <input type="text" class="form-input input${fieldDef.readOnly ? ' form-input--readonly' : ''}"
             id="${fieldDomId}"
             value="${Utils.escapeHtml(String(value ?? ''))}"
             placeholder="${Utils.escapeHtml(fieldDef.placeholder || '')}"
             maxlength="${fieldDef.maxLength || 255}"
             ${fieldDef.inputMode === 'numeric' ? 'inputmode="numeric"' : ''}
             ${fieldDef.required ? 'required' : ''}
+            ${fieldDef.readOnly ? 'readonly aria-readonly="true"' : ''}
             ${fieldDef.inputAlign ? `style="text-align:${Utils.escapeHtml(fieldDef.inputAlign)};"` : ''} />`;
         _bindInput(group.querySelector('input'), fieldDef, templateId, itemId, sectionId);
         break;
@@ -595,6 +613,17 @@ const FormRenderer = (() => {
         // Dropdown dan detail kondisional langsung tersimpan untuk mencegah
         // nilai yang tertunda muncul kembali setelah pengguna mengganti alasan.
         _saveFieldValue(fieldDef, val, templateId, itemId, sectionId);
+
+        // Jika tanggal ujian berubah, isi otomatis field hari
+        if (fieldDef.type === 'date' && templateId === 'bap-ujian' && fieldDef.key === 'ujian.tanggal') {
+          const HARI_ID = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+          const hariNama = val ? HARI_ID[new Date(val + 'T00:00:00').getDay()] : '';
+          State.setFormData('bap-ujian', { ujian: { hari: hariNama } });
+          const hariInput = /** @type {HTMLInputElement|null} */ (
+            document.getElementById('field-ujian-hari')
+          );
+          if (hariInput) hariInput.value = hariNama;
+        }
       } else {
         debSave(val);
       }
@@ -672,6 +701,12 @@ const FormRenderer = (() => {
       if (attendeeIdentityChanged) _syncBeritaAcaraPihakHadir(templateId);
       if (fieldDef.key === 'header.modePengisian') {
         _syncRekapNilaiMuridFields(templateId);
+      }
+
+      // Sinkronkan baris tidak hadir untuk bap-ujian
+      if (templateId === 'bap-ujian'
+          && (fieldDef.key === 'peserta.terdaftar' || fieldDef.key === 'peserta.hadir')) {
+        _syncBapTidakHadirRows(templateId);
       }
 
       // Kondisi showIf juga berlaku untuk field biasa, bukan hanya repeatable.
@@ -774,6 +809,87 @@ const FormRenderer = (() => {
       const numEl = entry.querySelector('.row-entry__num');
       if (numEl) numEl.textContent = idx + 1;
     });
+  }
+
+  /* ── Sinkronkan baris tidakHadir untuk bap-ujian ── */
+  function _syncBapTidakHadirRows(templateId) {
+    const current = State.getFormData(templateId);
+    if (!current) return;
+
+    const terdaftar = Number(current.peserta?.terdaftar) || 0;
+    const hadir     = Number(current.peserta?.hadir)     || 0;
+    const jumlahTidakHadir = Math.max(0, terdaftar - hadir);
+
+    // Update hint
+    const hintEl = document.getElementById('bap-tidak-hadir-hint');
+    if (hintEl) {
+      if (jumlahTidakHadir > 0) {
+        hintEl.textContent = `Wajib diisi: ${jumlahTidakHadir} peserta tidak hadir`;
+        hintEl.hidden = false;
+      } else {
+        hintEl.hidden = true;
+      }
+    }
+
+    if (jumlahTidakHadir === 0) return;
+
+    const tpl = TemplateRegistry.get(templateId);
+    if (!tpl) return;
+
+    let rows = Array.isArray(current.tidakHadir) ? [...current.tidakHadir] : [];
+    const count = rows.length;
+
+    if (count < jumlahTidakHadir) {
+      // Tambah baris kosong sampai jumlahnya sesuai
+      while (rows.length < jumlahTidakHadir) {
+        rows.push(tpl.createTidakHadir());
+      }
+      State.setFormData(templateId, { tidakHadir: rows });
+      // Re-render hanya list tidakHadir
+      _reRenderTidakHadirList(templateId, tpl);
+    } else if (count > jumlahTidakHadir) {
+      // Cek apakah baris ekstra memiliki data
+      const extraRows = rows.slice(jumlahTidakHadir);
+      const hasData = extraRows.some(r =>
+        r && (r.username || r.namaLengkap || r.kelas || r.keterangan)
+      );
+      if (hasData) {
+        // Tampilkan peringatan, jangan hapus
+        UI.toast(
+          `Ada ${extraRows.length} baris peserta tidak hadir yang melebihi jumlah yang diperlukan (${jumlahTidakHadir}). Hapus baris yang tidak diperlukan secara manual.`,
+          'warning'
+        );
+      } else {
+        // Hapus baris kosong di akhir
+        rows = rows.slice(0, jumlahTidakHadir);
+        State.setFormData(templateId, { tidakHadir: rows });
+        _reRenderTidakHadirList(templateId, tpl);
+      }
+    }
+  }
+
+  function _reRenderTidakHadirList(templateId, tpl) {
+    const sectionBody = document.getElementById('section-body-tidakHadir');
+    if (!sectionBody) return;
+    const listEl = document.getElementById('repeatable-list-tidakHadir');
+    if (!listEl) return;
+
+    const formData   = State.getFormData(templateId);
+    const section    = tpl.formSections.find(s => s.id === 'tidakHadir');
+    if (!section) return;
+
+    // Simpan referensi tombol tambah
+    const addBtn = sectionBody.querySelector('.add-row-btn');
+    listEl.innerHTML = '';
+
+    const items = Array.isArray(formData.tidakHadir) ? formData.tidakHadir : [];
+    items.forEach((item, idx) => {
+      const entry = _buildRepeatableEntry(section, item, idx, templateId, listEl);
+      listEl.appendChild(entry);
+    });
+
+    // Renumber
+    _renumberEntries(listEl);
   }
 
   /* ── Public API ── */

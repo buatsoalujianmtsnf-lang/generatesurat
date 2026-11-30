@@ -3317,7 +3317,7 @@ const PreviewRenderer = (() => {
         <p style="margin:0;font-weight:bold;text-decoration:underline;">TAHUN PELAJARAN ${tahunPelajaran}</p>
       </div>`;
 
-    /* ── Tanggal panjang dengan format berita acara ── */
+    /* ── Tanggal format dd mmmm yyyy ── */
     function _bapTanggalPanjang(isoDate) {
       if (!isoDate || typeof isoDate !== 'string') return '…………………………………';
       const parts = isoDate.split('-');
@@ -3327,12 +3327,8 @@ const PreviewRenderer = (() => {
         'Juli','Agustus','September','Oktober','November','Desember'];
       const idx = parseInt(mm, 10) - 1;
       if (idx < 0 || idx > 11) return isoDate;
-      const dayNum  = parseInt(dd, 10);
-      const yearNum = parseInt(yyyy, 10);
-      return 'tanggal ' + _caseDayNumberText(dayNum)
-        + ' bulan ' + bulan[idx]
-        + ' tahun ' + _caseDayNumberText(yearNum)
-        + ' (' + yyyy + ')';
+      const dayNum = parseInt(dd, 10);
+      return dayNum + ' ' + bulan[idx] + ' ' + yyyy;
     }
 
     /* ── Info Ujian ── */
@@ -3343,9 +3339,10 @@ const PreviewRenderer = (() => {
       ? String(peserta.jawabanTerkirim) : '—';
     const gagal       = peserta.jawabanGagal !== '' && peserta.jawabanGagal !== undefined
       ? String(peserta.jawabanGagal) : '—';
-    const waktu = (ujian.pukulMulai || '……………')
-      + ' s.d. ' + (ujian.pukulSelesai || '……………')
-      + ' ' + _esc(ujian.zonaWaktu || 'WIB');
+    const zonaWaktu  = _esc(ujian.zonaWaktu || 'WIB');
+    const mulaiRaw   = ujian.pukulMulai   ? String(ujian.pukulMulai).replace(':', '.')   : '……………';
+    const selesaiRaw = ujian.pukulSelesai ? String(ujian.pukulSelesai).replace(':', '.') : '……………';
+    const waktu = `pukul ${mulaiRaw} sampai dengan pukul ${selesaiRaw} ${zonaWaktu}`;
 
     const infoHtml = _officialRows([
       ['Nama Ruang Ujian',     ujian.namaRuang],

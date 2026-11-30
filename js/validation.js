@@ -472,6 +472,30 @@ const Validation = (() => {
       }
     }
 
+    // BAP Ujian: tabel peserta tidak hadir wajib diisi sesuai jumlah tidak hadir
+    if (template.TEMPLATE_ID === 'bap-ujian') {
+      const terdaftar = Number(getValue(formData, 'peserta.terdaftar')) || 0;
+      const hadir     = Number(getValue(formData, 'peserta.hadir'))     || 0;
+      const jumlahTidakHadir = Math.max(0, terdaftar - hadir);
+      if (jumlahTidakHadir > 0) {
+        const rows = Array.isArray(formData.tidakHadir) ? formData.tidakHadir : [];
+        const filled = rows.filter(r => r && String(r.namaLengkap || '').trim()).length;
+        if (filled < jumlahTidakHadir) {
+          errors.push({
+            field: 'tidakHadir',
+            message: `Tabel Peserta Tidak Hadir belum lengkap. Wajib mengisi ${jumlahTidakHadir} baris data peserta tidak hadir.`,
+          });
+        }
+      }
+      const tahunPel = String(getValue(formData, 'ujian.tahunPelajaran') || '').trim();
+      if (tahunPel && !/^\d{4}\/\d{4}$/.test(tahunPel)) {
+        errors.push({
+          field: 'ujian.tahunPelajaran',
+          message: 'Tahun pelajaran harus dalam format YYYY/YYYY, contoh 2025/2026.',
+        });
+      }
+    }
+
     // Notulensi: jangan izinkan jumlah undangan lebih kecil daripada orang
     // yang sudah tercatat pada lampiran. Validasi jam hanya jika keduanya valid.
     if (template.TEMPLATE_ID === 'notulensi-rapat') {

@@ -84,7 +84,7 @@ const TemplateBapUjian = (() => {
     section('ujian', 'Informasi Ujian', [
       field('ujian.namaRuang', 'Nama Ruang Ujian', 'text', true),
       field('ujian.mataPelajaran', 'Mata Pelajaran', 'text', true),
-      field('ujian.hari', 'Hari Pelaksanaan', 'text', true, { placeholder: 'Contoh: Senin' }),
+      field('ujian.hari', 'Hari Pelaksanaan', 'text', true, { readOnly: true }),
       field('ujian.tanggal', 'Tanggal Pelaksanaan', 'date', true),
       field('ujian.pukulMulai', 'Pukul Mulai', 'time', true),
       field('ujian.pukulSelesai', 'Pukul Selesai', 'time', true),
